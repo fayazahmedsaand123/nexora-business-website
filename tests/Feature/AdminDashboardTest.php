@@ -47,11 +47,11 @@ class AdminDashboardTest extends TestCase
         $admin = User::where('email', 'superadmin@nexora.test')->firstOrFail();
 
         $this->actingAs($admin)
-            ->get('/admin/settings')
+            ->get('/admin/users')
             ->assertOk()
             ->assertInertia(fn ($page) => $page
                 ->component('Admin/ComingSoon')
-                ->where('module', 'Settings')
+                ->where('module', 'Users')
             );
     }
 }
