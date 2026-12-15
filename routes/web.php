@@ -2,6 +2,9 @@
 
 use App\Http\Controllers\Admin\ComingSoonController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\ProjectController;
+use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ContactEnquiryController;
 use App\Http\Controllers\HomeController;
@@ -44,6 +47,7 @@ Route::get('privacy-policy', [PublicController::class, 'page'])
 Route::get('terms', [PublicController::class, 'page'])
     ->defaults('slug', 'terms-and-conditions')
     ->name('terms');
+Route::get('pages/{slug}', [PublicController::class, 'page'])->name('pages.show');
 
 /*
 |--------------------------------------------------------------------------
@@ -69,6 +73,10 @@ Route::middleware(['auth', 'active'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::resource('pages', PageController::class)->except(['show']);
+        Route::resource('services', ServiceController::class)->except(['show']);
+        Route::resource('projects', ProjectController::class)->except(['show']);
 
         Route::get('{module}', ComingSoonController::class)
             ->where('module', '[a-z0-9-]+')
