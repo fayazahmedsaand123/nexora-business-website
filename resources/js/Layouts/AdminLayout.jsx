@@ -70,9 +70,10 @@ const navGroups = [
 ];
 
 export default function AdminLayout({ children, title = 'Dashboard' }) {
-    const { auth, appName } = usePage().props;
+    const { auth, appName, branding } = usePage().props;
     const { url } = usePage();
     const user = auth?.user;
+    const brandName = branding?.business_name || appName;
     const [mobileOpen, setMobileOpen] = useState(false);
 
     useEffect(() => {
@@ -94,10 +95,14 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
     const SidebarContent = (
         <div className="flex h-full flex-col">
             <div className="flex h-16 items-center gap-2.5 border-b border-white/10 px-5">
-                <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-display text-sm font-extrabold text-white">
-                    {appName?.charAt(0) || 'N'}
-                </span>
-                <span className="font-display text-base font-bold text-white">{appName}</span>
+                {branding?.logo ? (
+                    <img src={branding.logo} alt={brandName} className="h-9 w-auto max-w-[140px] object-contain" />
+                ) : (
+                    <span className="grid h-9 w-9 place-items-center rounded-xl bg-primary font-display text-sm font-extrabold text-white">
+                        {brandName?.charAt(0) || 'N'}
+                    </span>
+                )}
+                <span className="font-display text-base font-bold text-white">{brandName}</span>
             </div>
 
             <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
@@ -204,7 +209,7 @@ export default function AdminLayout({ children, title = 'Dashboard' }) {
                     </div>
                 </header>
 
-                <main className="px-4 py-8 sm:px-6 lg:px-8">{children}</main>
+                <main id="admin-main" className="px-4 py-8 sm:px-6 lg:px-8">{children}</main>
             </div>
         </div>
     );

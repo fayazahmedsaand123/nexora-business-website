@@ -29,6 +29,23 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             'appName' => config('app.name', 'Nexora Business'),
+            'branding' => function () {
+                try {
+                    $settings = \App\Models\WebsiteSetting::allKeyed();
+
+                    return [
+                        'business_name' => $settings->get('business_name') ?: config('app.name', 'Nexora Business'),
+                        'logo' => $settings->get('logo'),
+                        'favicon' => $settings->get('favicon'),
+                    ];
+                } catch (\Throwable $e) {
+                    return [
+                        'business_name' => config('app.name', 'Nexora Business'),
+                        'logo' => null,
+                        'favicon' => null,
+                    ];
+                }
+            },
             'auth' => [
                 'user' => function () use ($request) {
                     $user = $request->user();

@@ -71,6 +71,12 @@ export default function PublicLayout({ children, services = [], socials = [], se
 
     return (
         <div className="flex min-h-screen flex-col bg-bg text-content">
+            <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[60] focus:rounded-xl focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            >
+                Skip to content
+            </a>
             <header
                 className={`sticky top-0 z-50 border-b transition-all ${
                     scrolled ? 'border-line bg-surface/90 shadow-sm backdrop-blur' : 'border-transparent bg-surface'
@@ -78,9 +84,17 @@ export default function PublicLayout({ children, services = [], socials = [], se
             >
                 <div className="container-page flex h-18 items-center justify-between py-3">
                     <Link href="/" className="flex items-center gap-2.5">
-                        <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary font-display text-base font-extrabold text-white">
-                            {businessName.charAt(0)}
-                        </span>
+                        {settings.logo ? (
+                            <img
+                                src={settings.logo}
+                                alt={businessName}
+                                className="h-10 w-auto max-w-[160px] object-contain"
+                            />
+                        ) : (
+                            <span className="grid h-10 w-10 place-items-center rounded-xl bg-primary font-display text-base font-extrabold text-white">
+                                {businessName.charAt(0)}
+                            </span>
+                        )}
                         <span className="font-display text-xl font-bold tracking-tight">{businessName}</span>
                     </Link>
 
@@ -210,7 +224,7 @@ export default function PublicLayout({ children, services = [], socials = [], se
                 )}
             </header>
 
-            <main className="flex-1">{children}</main>
+            <main id="main-content" className="flex-1">{children}</main>
 
             <footer className="bg-navy text-white/80">
                 <div className="container-page grid gap-10 py-14 md:grid-cols-2 lg:grid-cols-4">
