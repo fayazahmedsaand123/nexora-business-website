@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\ComingSoonController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ContactEnquiryController;
@@ -68,4 +69,8 @@ Route::middleware(['auth', 'active'])
     ->name('admin.')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        Route::get('{module}', ComingSoonController::class)
+            ->where('module', '[a-z0-9-]+')
+            ->name('coming-soon');
     });
