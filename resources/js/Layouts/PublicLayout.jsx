@@ -3,19 +3,16 @@ import {
     ArrowRight,
     ChevronDown,
     Clock,
-    Facebook,
-    Instagram,
-    Linkedin,
     LogIn,
     Mail,
     MapPin,
     Menu,
     Phone,
     Send,
-    Twitter,
     X,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import SocialIcon from '../Components/SocialIcon';
 import ThemeToggle from '../Components/ThemeToggle';
 import { useToast } from '../Providers/ToastProvider';
 
@@ -44,13 +41,6 @@ const usefulLinks = [
     { label: 'Terms & Conditions', href: '/terms' },
     { label: 'Login', href: '/login' },
 ];
-
-const socialIcons = {
-    linkedin: Linkedin,
-    twitter: Twitter,
-    facebook: Facebook,
-    instagram: Instagram,
-};
 
 export default function PublicLayout({ children, services = [], socials = [], settings = {} }) {
     const { appName, auth } = usePage().props;
@@ -236,7 +226,7 @@ export default function PublicLayout({ children, services = [], socials = [], se
                         </p>
                         <div className="mt-5 flex gap-2">
                             {socials.map((social) => {
-                                const Icon = socialIcons[social.icon?.toLowerCase()] || Linkedin;
+                                const key = social.icon?.toLowerCase() || social.platform?.toLowerCase();
                                 return (
                                     <a
                                         key={social.platform}
@@ -246,7 +236,7 @@ export default function PublicLayout({ children, services = [], socials = [], se
                                         aria-label={social.platform}
                                         className="grid h-9 w-9 place-items-center rounded-full bg-white/10 transition hover:bg-primary"
                                     >
-                                        <Icon size={16} />
+                                        <SocialIcon name={key} size={16} />
                                     </a>
                                 );
                             })}
