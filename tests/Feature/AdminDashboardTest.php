@@ -27,10 +27,18 @@ class AdminDashboardTest extends TestCase
                 ->component('Admin/Dashboard')
                 ->has('stats')
                 ->has('activity', 6)
+                ->has('projectStats', 4)
+                ->has('serviceStats', 2)
                 ->has('recentEnquiries')
                 ->has('recentQuotes')
                 ->has('recentPosts')
+                ->has('recentSubscribers')
+                ->has('latestProjects')
                 ->where('stats.newEnquiries', fn ($value) => is_int($value))
+                ->where('stats.pendingEnquiries', fn ($value) => is_int($value))
+                ->where('stats.pendingQuotes', fn ($value) => is_int($value))
+                ->where('stats.totalPosts', fn ($value) => is_int($value))
+                ->where('stats.activeServices', fn ($value) => is_int($value))
             );
     }
 

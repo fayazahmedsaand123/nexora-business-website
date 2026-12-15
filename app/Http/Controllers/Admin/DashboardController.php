@@ -32,6 +32,9 @@ class DashboardController extends Controller
                 'enquiries' => ContactEnquiry::whereBetween('created_at', [$start, $end])->count(),
                 'quotes' => QuoteRequest::whereBetween('created_at', [$start, $end])->count(),
                 'subscribers' => NewsletterSubscriber::whereBetween('created_at', [$start, $end])->count(),
+                'posts' => BlogPost::where('status', 'published')
+                    ->whereBetween('published_at', [$start, $end])
+                    ->count(),
             ];
         })->values();
 
@@ -67,18 +70,75 @@ class DashboardController extends Controller
             ->map(fn (BlogPost $post) => [
                 'id' => $post->id,
                 'title' => $post->title,
+                'slug' => $post->slug,
                 'author' => $post->author?->name,
                 'status' => $post->status,
                 'published_at' => $post->published_at?->format('M d, Y'),
             ]);
 
+        $recentSubscribers = NewsletterSubscriber::latest()
+            ->take(5)
+            ->get(['id', 'email', 'name', 'is_active', 'subscribed_at', 'created_at'])
+            ->map(fn (NewsletterSubscriber $subscriber) => [
+                'id' => $subscriber->id,
+                'email' => $subscriber->email,
+                'name' => $subscriber->name,
+                'is_active' => (bool) $subscriber->is_active,
+                'subscribed_at' => ($subscriber->subscribed_at ?? $subscriber->created_at)?->diffForHumans(),
+            ]);
+
+        $latestProjects = Project::with('category:id,name')
+            ->ordered()
+            ->take(5)
+            ->get(['id', 'title', 'slug', 'image', 'status', 'project_category_id', 'completion_date', 'created_at'])
+            ->map(fn (Project $project) => [
+                'id' => $project->id,
+                'title' => $project->title,
+                'slug' => $project->slug,
+                'image' => $project->image,
+                'category' => $project->category?->name,
+                'status' => $project->status,
+                'completion_date' => $project->completion_date?->format('M d, Y'),
+            ]);
+
+        $projectStatusLabels = [
+            'completed' => 'Completed',
+            'in_progress' => 'In Progress',
+            'on_hold' => 'On Hold',
+            'cancelled' => 'Cancelled',
+        ];
+
+        $projectCounts = Project::query()
+            ->selectRaw('status, count(*) as total')
+            ->groupBy('status')
+            ->pluck('total', 'status');
+
+        $projectStats = collect($projectStatusLabels)
+            ->map(fn (string $label, string $status) => [
+                'status' => $status,
+                'label' => $label,
+                'count' => (int) ($projectCounts[$status] ?? 0),
+            ])
+            ->values();
+
+        $activeServices = Service::where('status', 'active')->count();
+        $inactiveServices = Service::where('status', 'inactive')->count();
+
+        $pendingEnquiries = ContactEnquiry::whereIn('status', ['new', 'in_progress'])->count();
+        $pendingQuotes = QuoteRequest::whereIn('status', ['new', 'in_progress'])->count();
+
         return Inertia::render('Admin/Dashboard', [
             'stats' => [
                 'newEnquiries' => ContactEnquiry::where('status', 'new')->count(),
+                'pendingEnquiries' => $pendingEnquiries,
                 'newQuotes' => QuoteRequest::where('status', 'new')->count(),
+                'pendingQuotes' => $pendingQuotes,
                 'subscribers' => NewsletterSubscriber::where('is_active', true)->count(),
                 'publishedPosts' => BlogPost::where('status', 'published')->count(),
+                'totalPosts' => BlogPost::count(),
                 'services' => Service::count(),
+                'activeServices' => $activeServices,
+                'inactiveServices' => $inactiveServices,
                 'projects' => Project::count(),
                 'testimonials' => Testimonial::count(),
                 'team' => TeamMember::count(),
@@ -86,14 +146,24 @@ class DashboardController extends Controller
                 'users' => User::count(),
             ],
             'activity' => $activity,
+            'projectStats' => $projectStats,
+            'serviceStats' => [
+                ['label' => 'Active', 'count' => $activeServices],
+                ['label' => 'Inactive', 'count' => $inactiveServices],
+            ],
             'totals' => [
                 'enquiries' => ContactEnquiry::count(),
                 'quotes' => QuoteRequest::count(),
                 'subscribers' => NewsletterSubscriber::count(),
+                'pages' => Page::count(),
+                'posts' => BlogPost::count(),
+                'users' => User::count(),
             ],
             'recentEnquiries' => $recentEnquiries,
             'recentQuotes' => $recentQuotes,
             'recentPosts' => $recentPosts,
+            'recentSubscribers' => $recentSubscribers,
+            'latestProjects' => $latestProjects,
         ]);
     }
 }
