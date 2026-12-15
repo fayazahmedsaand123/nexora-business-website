@@ -1,0 +1,149 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source "../**/*.blade.php";
+@source "../**/*.js";
+@source "../**/*.jsx";
+@source "../**/*.tsx";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ |--------------------------------------------------------------------------
+ | Semantic runtime tokens (flip with .dark)
+ |--------------------------------------------------------------------------
+ */
+:root {
+    --bg: #f6f8fc;
+    --surface: #ffffff;
+    --surface-2: #eaf3ff;
+    --text: #172033;
+    --muted: #687386;
+    --line: #e3e8f1;
+    --ring: #1649c8;
+}
+
+.dark {
+    --bg: #0b1428;
+    --surface: #101d3a;
+    --surface-2: #14203f;
+    --text: #eef3fb;
+    --muted: #9aa7bd;
+    --line: #22305333;
+    --ring: #2876d2;
+}
+
+/*
+ |--------------------------------------------------------------------------
+ | Design tokens exposed to Tailwind utilities
+ |--------------------------------------------------------------------------
+ */
+@theme inline {
+    --color-primary: #1649c8;
+    --color-primary-dark: #123a9e;
+    --color-primary-light: #4b78e0;
+    --color-secondary: #2876d2;
+    --color-navy: #101d3a;
+    --color-navy-900: #0b1428;
+    --color-lightblue: #eaf3ff;
+    --color-accent: #c7a45c;
+    --color-accent-dark: #a9853f;
+
+    --color-bg: var(--bg);
+    --color-surface: var(--surface);
+    --color-surface-2: var(--surface-2);
+    --color-content: var(--text);
+    --color-muted: var(--muted);
+    --color-line: var(--line);
+
+    --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+    --radius-xl: 1rem;
+    --radius-2xl: 1.5rem;
+
+    --shadow-soft: 0 10px 30px -12px rgb(22 73 200 / 0.18);
+    --shadow-card: 0 18px 50px -24px rgb(16 29 58 / 0.28);
+}
+
+/*
+ |--------------------------------------------------------------------------
+ | Base layer
+ |--------------------------------------------------------------------------
+ */
+@layer base {
+    html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+        @apply bg-bg text-content font-sans antialiased;
+        transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5 {
+        @apply font-display font-bold tracking-tight text-content;
+    }
+
+    ::selection {
+        background-color: color-mix(in srgb, var(--color-primary) 25%, transparent);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--ring);
+        outline-offset: 2px;
+    }
+}
+
+/*
+ |--------------------------------------------------------------------------
+ | Reusable component utilities
+ |--------------------------------------------------------------------------
+ */
+@layer components {
+    .container-page {
+        @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
+    }
+
+    .btn,
+    .btn-primary,
+    .btn-secondary,
+    .btn-outline,
+    .btn-ghost {
+        @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-all duration-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60;
+    }
+
+    .btn-primary {
+        @apply bg-primary text-white shadow-soft hover:bg-primary-dark hover:-translate-y-0.5;
+    }
+
+    .btn-secondary {
+        @apply bg-secondary text-white hover:bg-primary hover:-translate-y-0.5;
+    }
+
+    .btn-outline {
+        @apply border border-primary/40 bg-transparent text-primary hover:bg-primary hover:text-white dark:border-primary-light/50 dark:text-primary-light;
+    }
+
+    .btn-ghost {
+        @apply bg-surface-2 text-content hover:bg-lightblue dark:hover:bg-navy;
+    }
+
+    .card {
+        @apply rounded-2xl border border-line bg-surface shadow-card;
+    }
+
+    .section {
+        @apply py-16 sm:py-20 lg:py-24;
+    }
+
+    .eyebrow {
+        @apply inline-flex items-center gap-2 rounded-full bg-lightblue px-4 py-1.5 text-xs font-semibold uppercase tracking-wider text-primary dark:bg-primary/15 dark:text-primary-light;
+    }
+}
