@@ -13,6 +13,11 @@ class Project extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     protected $fillable = [
         'project_category_id',
         'title',

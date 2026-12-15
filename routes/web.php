@@ -5,6 +5,7 @@ use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ContactEnquiryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\NewsletterController;
+use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
@@ -16,6 +17,32 @@ Route::post('newsletter', [NewsletterController::class, 'store'])
 Route::post('contact', [ContactEnquiryController::class, 'store'])
     ->middleware('throttle:5,1')
     ->name('contact.store');
+
+/*
+|--------------------------------------------------------------------------
+| Public pages
+|--------------------------------------------------------------------------
+*/
+Route::get('about', [PublicController::class, 'about'])->name('about');
+Route::get('services', [PublicController::class, 'services'])->name('services.index');
+Route::get('services/{service}', [PublicController::class, 'serviceShow'])->name('services.show');
+Route::get('projects', [PublicController::class, 'projects'])->name('projects.index');
+Route::get('projects/{project}', [PublicController::class, 'projectShow'])->name('projects.show');
+Route::get('team', [PublicController::class, 'team'])->name('team');
+Route::get('testimonials', [PublicController::class, 'testimonials'])->name('testimonials');
+Route::get('blog', [PublicController::class, 'blog'])->name('blog.index');
+Route::get('blog/{post}', [PublicController::class, 'blogShow'])->name('blog.show');
+Route::get('contact', [PublicController::class, 'contact'])->name('contact');
+Route::get('quote', [PublicController::class, 'quote'])->name('quote');
+Route::post('quote', [PublicController::class, 'storeQuote'])
+    ->middleware('throttle:5,1')
+    ->name('quote.store');
+Route::get('privacy-policy', [PublicController::class, 'page'])
+    ->defaults('slug', 'privacy-policy')
+    ->name('privacy');
+Route::get('terms', [PublicController::class, 'page'])
+    ->defaults('slug', 'terms-and-conditions')
+    ->name('terms');
 
 /*
 |--------------------------------------------------------------------------

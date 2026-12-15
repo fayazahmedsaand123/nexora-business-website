@@ -12,6 +12,11 @@ class BlogPost extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public function getRouteKeyName(): string
+    {
+        return 'slug';
+    }
+
     protected $fillable = [
         'blog_category_id',
         'user_id',
