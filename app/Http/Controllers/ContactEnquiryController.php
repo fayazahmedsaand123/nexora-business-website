@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactEnquiry;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 class ContactEnquiryController extends Controller
 {
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -24,6 +25,12 @@ class ContactEnquiryController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
-        return back()->with('success', 'Thank you for your message. Our team will get back to you shortly.');
+        $message = 'Thank you for your message. Our team will get back to you shortly.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => $message], 201);
+        }
+
+        return back()->with('success', $message);
     }
 }

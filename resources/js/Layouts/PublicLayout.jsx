@@ -1,4 +1,4 @@
-import { Link, useForm, usePage } from '@inertiajs/react';
+import { Link, usePage } from '@inertiajs/react';
 import {
     ArrowRight,
     ChevronDown,
@@ -14,6 +14,7 @@ import {
 import { useEffect, useState } from 'react';
 import SocialIcon from '../Components/SocialIcon';
 import ThemeToggle from '../Components/ThemeToggle';
+import { applyAjaxErrors, axios } from '../lib/ajax';
 import { useToast } from '../Providers/ToastProvider';
 
 const navLinks = [
@@ -322,20 +323,25 @@ export default function PublicLayout({ children, services = [], socials = [], se
 }
 
 function NewsletterBar() {
-    const { data, setData, post, processing, errors, reset } = useForm({ email: '' });
+    const [email, setEmail] = useState('');
+    const [errors, setErrors] = useState({});
+    const [processing, setProcessing] = useState(false);
     const toast = useToast();
 
-    const submit = (e) => {
+    const submit = async (e) => {
         e.preventDefault();
-        post('/newsletter', {
-            preserveScroll: true,
-            onSuccess: (page) => {
-                reset();
-                if (page.props.flash?.success) {
-                    toast.success(page.props.flash.success);
-                }
-            },
-        });
+        setProcessing(true);
+        setErrors({});
+
+        try {
+            const response = await axios.post('/newsletter', { email });
+            setEmail('');
+            toast.success(response.data.message || 'Thank you for subscribing to our newsletter!');
+        } catch (error) {
+            applyAjaxErrors(error, setErrors, toast);
+        } finally {
+            setProcessing(false);
+        }
     };
 
     return (
@@ -349,17 +355,20 @@ function NewsletterBar() {
                     <div className="flex gap-2">
                         <input
                             type="email"
-                            value={data.email}
-                            onChange={(e) => setData('email', e.target.value)}
+                            value={email}
+                            onChange={(e) => {
+                                setEmail(e.target.value);
+                                if (errors.email) setErrors({});
+                            }}
                             placeholder="Enter your email"
                             className="w-full rounded-full border border-white/15 bg-white/10 px-4 py-2.5 text-sm text-white placeholder:text-white/50 focus:border-primary-light focus:outline-none"
                             required
                         />
                         <button type="submit" className="btn-primary shrink-0 !px-5 !py-2.5" disabled={processing}>
-                            {processing ? '…' : <Send size={16} />}
+                            {processing ? '...' : <Send size={16} />}
                         </button>
                     </div>
-                    {errors.email && <p className="mt-1.5 text-xs text-red-300">{errors.email}</p>}
+                    {errors.email && <p className="mt-1.5 text-xs text-red-300">{errors.email[0]}</p>}
                 </form>
             </div>
         </div>

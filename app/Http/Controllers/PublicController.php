@@ -262,7 +262,7 @@ class PublicController extends Controller
         ]));
     }
 
-    public function storeQuote(Request $request): RedirectResponse
+    public function storeQuote(Request $request): RedirectResponse|\Illuminate\Http\JsonResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -285,7 +285,13 @@ class PublicController extends Controller
             'ip_address' => $request->ip(),
         ]);
 
-        return back()->with('success', 'Thank you! Your quote request has been received. We will respond shortly.');
+        $message = 'Thank you! Your quote request has been received. We will respond shortly.';
+
+        if ($request->expectsJson()) {
+            return response()->json(['success' => true, 'message' => $message], 201);
+        }
+
+        return back()->with('success', $message);
     }
 
     public function page(string $slug): Response

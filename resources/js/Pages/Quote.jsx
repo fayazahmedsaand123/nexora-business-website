@@ -1,36 +1,66 @@
-import { Head, useForm } from '@inertiajs/react';
-import { Paperclip, Send } from 'lucide-react';
+import { Head } from '@inertiajs/react';
+import { CheckCircle2, Paperclip, Send } from 'lucide-react';
+import { useState } from 'react';
 import PageBanner from '../Components/PageBanner';
 import PublicLayout from '../Layouts/PublicLayout';
+import { applyAjaxErrors, axios } from '../lib/ajax';
 import { useToast } from '../Providers/ToastProvider';
 
 const inputClass =
     'w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-content outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/20';
 
-const budgets = ['Under $5,000', '$5,000 – $10,000', '$10,000 – $25,000', '$25,000+'];
+const budgets = ['Under $5,000', '$5,000 - $10,000', '$10,000 - $25,000', '$25,000+'];
+
+const emptyForm = {
+    name: '',
+    company_name: '',
+    email: '',
+    phone: '',
+    service_required: '',
+    budget: '',
+    details: '',
+    attachment: null,
+};
 
 export default function Quote({ settings = {}, serviceOptions = [], services = [], socials = [] }) {
     const toast = useToast();
-    const { data, setData, post, processing, errors, reset } = useForm({
-        name: '',
-        company_name: '',
-        email: '',
-        phone: '',
-        service_required: '',
-        budget: '',
-        details: '',
-        attachment: null,
-    });
+    const [data, setData] = useState(emptyForm);
+    const [errors, setErrors] = useState({});
+    const [processing, setProcessing] = useState(false);
+    const [sent, setSent] = useState(false);
 
-    const submit = (e) => {
+    const update = (key, value) => {
+        setData((prev) => ({ ...prev, [key]: value }));
+        if (errors[key]) setErrors((prev) => ({ ...prev, [key]: undefined }));
+    };
+
+    const submit = async (e) => {
         e.preventDefault();
-        post('/quote', {
-            preserveScroll: true,
-            onSuccess: (page) => {
-                reset();
-                if (page.props.flash?.success) toast.success(page.props.flash.success);
-            },
+        setProcessing(true);
+        setErrors({});
+        setSent(false);
+
+        const formData = new FormData();
+        Object.entries(data).forEach(([key, value]) => {
+            if (key === 'attachment') {
+                if (value instanceof File) formData.append('attachment', value);
+            } else {
+                formData.append(key, value ?? '');
+            }
         });
+
+        try {
+            const response = await axios.post('/quote', formData, {
+                headers: { 'Content-Type': 'multipart/form-data' },
+            });
+            setData(emptyForm);
+            setSent(true);
+            toast.success(response.data.message || 'Your quote request has been received.');
+        } catch (error) {
+            applyAjaxErrors(error, setErrors, toast);
+        } finally {
+            setProcessing(false);
+        }
     };
 
     return (
@@ -51,7 +81,7 @@ export default function Quote({ settings = {}, serviceOptions = [], services = [
                         </h2>
                         <p className="mt-4 text-muted">
                             Share your goals and constraints. We will respond with an honest assessment,
-                            scope and pricing — no obligation.
+                            scope and pricing - no obligation.
                         </p>
                         <ul className="mt-6 space-y-3 text-sm text-muted">
                             {[
@@ -67,29 +97,35 @@ export default function Quote({ settings = {}, serviceOptions = [], services = [
                         </ul>
                     </div>
 
-                    <form onSubmit={submit} className="card p-6 sm:p-8 lg:col-span-2">
+                    <form onSubmit={submit} className="card p-6 sm:p-8 lg:col-span-2" noValidate>
+                        {sent && (
+                            <div className="mb-5 flex items-start gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-700 dark:text-emerald-400">
+                                <CheckCircle2 size={18} className="mt-0.5 shrink-0" />
+                                <span>Thank you! Your quote request has been received. We will respond shortly.</span>
+                            </div>
+                        )}
+
                         <div className="grid gap-4 sm:grid-cols-2">
                             <div>
                                 <label className="mb-1 block text-sm font-medium">Full Name *</label>
                                 <input
                                     type="text"
                                     value={data.name}
-                                    onChange={(e) => setData('name', e.target.value)}
+                                    onChange={(e) => update('name', e.target.value)}
                                     className={inputClass}
-                                    required
                                 />
-                                {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name}</p>}
+                                {errors.name && <p className="mt-1 text-xs text-red-600">{errors.name[0]}</p>}
                             </div>
                             <div>
                                 <label className="mb-1 block text-sm font-medium">Company Name</label>
                                 <input
                                     type="text"
                                     value={data.company_name}
-                                    onChange={(e) => setData('company_name', e.target.value)}
+                                    onChange={(e) => update('company_name', e.target.value)}
                                     className={inputClass}
                                 />
                                 {errors.company_name && (
-                                    <p className="mt-1 text-xs text-red-600">{errors.company_name}</p>
+                                    <p className="mt-1 text-xs text-red-600">{errors.company_name[0]}</p>
                                 )}
                             </div>
                             <div>
@@ -97,28 +133,26 @@ export default function Quote({ settings = {}, serviceOptions = [], services = [
                                 <input
                                     type="email"
                                     value={data.email}
-                                    onChange={(e) => setData('email', e.target.value)}
+                                    onChange={(e) => update('email', e.target.value)}
                                     className={inputClass}
-                                    required
                                 />
-                                {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+                                {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email[0]}</p>}
                             </div>
                             <div>
                                 <label className="mb-1 block text-sm font-medium">Phone *</label>
                                 <input
                                     type="text"
                                     value={data.phone}
-                                    onChange={(e) => setData('phone', e.target.value)}
+                                    onChange={(e) => update('phone', e.target.value)}
                                     className={inputClass}
-                                    required
                                 />
-                                {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone}</p>}
+                                {errors.phone && <p className="mt-1 text-xs text-red-600">{errors.phone[0]}</p>}
                             </div>
                             <div>
                                 <label className="mb-1 block text-sm font-medium">Service Required</label>
                                 <select
                                     value={data.service_required}
-                                    onChange={(e) => setData('service_required', e.target.value)}
+                                    onChange={(e) => update('service_required', e.target.value)}
                                     className={inputClass}
                                 >
                                     <option value="">Select a service</option>
@@ -133,7 +167,7 @@ export default function Quote({ settings = {}, serviceOptions = [], services = [
                                 <label className="mb-1 block text-sm font-medium">Estimated Budget</label>
                                 <select
                                     value={data.budget}
-                                    onChange={(e) => setData('budget', e.target.value)}
+                                    onChange={(e) => update('budget', e.target.value)}
                                     className={inputClass}
                                 >
                                     <option value="">Select a range</option>
@@ -151,11 +185,11 @@ export default function Quote({ settings = {}, serviceOptions = [], services = [
                             <textarea
                                 rows={5}
                                 value={data.details}
-                                onChange={(e) => setData('details', e.target.value)}
+                                onChange={(e) => update('details', e.target.value)}
                                 className={inputClass}
                                 placeholder="Describe your project, goals and any relevant requirements."
                             />
-                            {errors.details && <p className="mt-1 text-xs text-red-600">{errors.details}</p>}
+                            {errors.details && <p className="mt-1 text-xs text-red-600">{errors.details[0]}</p>}
                         </div>
 
                         <div className="mt-4">
@@ -169,16 +203,16 @@ export default function Quote({ settings = {}, serviceOptions = [], services = [
                                     type="file"
                                     className="hidden"
                                     accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
-                                    onChange={(e) => setData('attachment', e.target.files?.[0] ?? null)}
+                                    onChange={(e) => update('attachment', e.target.files?.[0] ?? null)}
                                 />
                             </label>
                             {errors.attachment && (
-                                <p className="mt-1 text-xs text-red-600">{errors.attachment}</p>
+                                <p className="mt-1 text-xs text-red-600">{errors.attachment[0]}</p>
                             )}
                         </div>
 
                         <button type="submit" className="btn-primary mt-6 w-full" disabled={processing}>
-                            {processing ? 'Submitting…' : 'Submit Quote Request'}
+                            {processing ? 'Submitting...' : 'Submit Quote Request'}
                             {!processing && <Send size={16} />}
                         </button>
                     </form>
