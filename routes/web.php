@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Admin\BlogCategoryController;
+use App\Http\Controllers\Admin\BlogPostController;
 use App\Http\Controllers\Admin\ComingSoonController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\MediaController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProjectCategoryController;
 use App\Http\Controllers\Admin\ProjectController;
@@ -85,6 +88,14 @@ Route::middleware(['auth', 'active'])
         Route::resource('testimonials', TestimonialController::class)->except(['show']);
         Route::patch('testimonials/{testimonial}/toggle', [TestimonialController::class, 'toggle'])
             ->name('testimonials.toggle');
+        Route::resource('blog', BlogPostController::class)->except(['show']);
+        Route::resource('blog-categories', BlogCategoryController::class)
+            ->except(['show'])
+            ->parameters(['blog-categories' => 'blogCategory']);
+
+        Route::get('media', [MediaController::class, 'index'])->name('media.index');
+        Route::post('media', [MediaController::class, 'store'])->name('media.store');
+        Route::delete('media/{media}', [MediaController::class, 'destroy'])->name('media.destroy');
 
         Route::get('{module}', ComingSoonController::class)
             ->where('module', '[a-z0-9-]+')
