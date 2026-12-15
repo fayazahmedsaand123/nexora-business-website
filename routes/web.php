@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\ComingSoonController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\PageController;
+use App\Http\Controllers\Admin\ProjectCategoryController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
@@ -77,6 +78,7 @@ Route::middleware(['auth', 'active'])
         Route::resource('pages', PageController::class)->except(['show']);
         Route::resource('services', ServiceController::class)->except(['show']);
         Route::resource('projects', ProjectController::class)->except(['show']);
+        Route::resource('categories', ProjectCategoryController::class)->except(['show']);
 
         Route::get('{module}', ComingSoonController::class)
             ->where('module', '[a-z0-9-]+')
