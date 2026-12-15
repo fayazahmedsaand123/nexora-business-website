@@ -6,6 +6,8 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProjectCategoryController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\TeamController;
+use App\Http\Controllers\Admin\TestimonialController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\ContactEnquiryController;
 use App\Http\Controllers\HomeController;
@@ -79,6 +81,10 @@ Route::middleware(['auth', 'active'])
         Route::resource('services', ServiceController::class)->except(['show']);
         Route::resource('projects', ProjectController::class)->except(['show']);
         Route::resource('categories', ProjectCategoryController::class)->except(['show']);
+        Route::resource('team', TeamController::class)->except(['show']);
+        Route::resource('testimonials', TestimonialController::class)->except(['show']);
+        Route::patch('testimonials/{testimonial}/toggle', [TestimonialController::class, 'toggle'])
+            ->name('testimonials.toggle');
 
         Route::get('{module}', ComingSoonController::class)
             ->where('module', '[a-z0-9-]+')
