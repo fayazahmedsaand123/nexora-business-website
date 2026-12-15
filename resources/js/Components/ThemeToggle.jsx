@@ -1,21 +1,8 @@
-import { useEffect, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
-import { resolveTheme, setTheme } from '../lib/theme';
+import { useTheme } from '../Providers/ThemeProvider';
 
 export default function ThemeToggle({ className = '' }) {
-    const [theme, setThemeState] = useState('light');
-
-    useEffect(() => {
-        setThemeState(resolveTheme());
-    }, []);
-
-    const toggle = () => {
-        const next = theme === 'dark' ? 'light' : 'dark';
-        setThemeState(next);
-        setTheme(next);
-    };
-
-    const isDark = theme === 'dark';
+    const { isDark, toggle } = useTheme();
 
     return (
         <button
