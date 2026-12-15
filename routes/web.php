@@ -11,7 +11,10 @@ use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\ProjectCategoryController;
 use App\Http\Controllers\Admin\ProjectController;
 use App\Http\Controllers\Admin\QuoteRequestController;
+use App\Http\Controllers\Admin\SeoController;
 use App\Http\Controllers\Admin\ServiceController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\SubscriberController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\TestimonialController;
@@ -118,6 +121,15 @@ Route::middleware(['auth', 'active'])
         Route::delete('subscribers/{subscriber}', [SubscriberController::class, 'destroy'])->name('subscribers.destroy');
 
         Route::resource('clients', ClientController::class)->except(['show']);
+
+        Route::get('seo', [SeoController::class, 'index'])->name('seo.index');
+        Route::put('seo', [SeoController::class, 'update'])->name('seo.update');
+
+        Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+        Route::put('settings', [SettingsController::class, 'update'])->name('settings.update');
+        Route::post('socials', [SocialLinkController::class, 'store'])->name('socials.store');
+        Route::put('socials/{social}', [SocialLinkController::class, 'update'])->name('socials.update');
+        Route::delete('socials/{social}', [SocialLinkController::class, 'destroy'])->name('socials.destroy');
 
         Route::get('{module}', ComingSoonController::class)
             ->where('module', '[a-z0-9-]+')
