@@ -1,5 +1,5 @@
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
 import ThemeToggle from '../../Components/ThemeToggle';
 
 const highlights = [
@@ -9,7 +9,7 @@ const highlights = [
 ];
 
 export default function Login() {
-    const { flash } = usePage().props;
+    const { flash, demoAccounts = [] } = usePage().props;
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -158,6 +158,34 @@ export default function Login() {
                                 {!processing && <ArrowRight size={16} />}
                             </button>
                         </form>
+
+                        {demoAccounts.length > 0 && (
+                            <div className="mt-6 rounded-xl border border-line bg-surface-2 p-4">
+                                <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-muted">
+                                    <KeyRound size={14} /> Demo accounts (development)
+                                </p>
+                                <div className="mt-3 space-y-2">
+                                    {demoAccounts.map((account) => (
+                                        <button
+                                            key={account.email}
+                                            type="button"
+                                            onClick={() => {
+                                                setData('email', account.email);
+                                                setData('password', account.password);
+                                            }}
+                                            className="flex w-full items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 text-left text-xs transition hover:border-primary"
+                                        >
+                                            <span>
+                                                <span className="block font-semibold text-content">{account.role}</span>
+                                                <span className="text-muted">{account.email}</span>
+                                            </span>
+                                            <span className="shrink-0 font-mono text-muted">{account.password}</span>
+                                        </button>
+                                    ))}
+                                </div>
+                                <p className="mt-3 text-xs text-muted">Click an account to fill the form.</p>
+                            </div>
+                        )}
 
                         <p className="mt-6 text-center text-sm text-muted">
                             <Link href="/" className="font-semibold text-primary hover:underline">

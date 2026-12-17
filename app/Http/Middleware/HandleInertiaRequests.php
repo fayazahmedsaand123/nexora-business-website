@@ -29,6 +29,12 @@ class HandleInertiaRequests extends Middleware
     {
         return array_merge(parent::share($request), [
             'appName' => config('app.name', 'Nexora Business'),
+            'demoAccounts' => app()->environment(['local', 'testing']) ? [
+                ['role' => 'Super Admin', 'email' => 'superadmin@nexora.test', 'password' => 'Password123!'],
+                ['role' => 'Admin', 'email' => 'admin@nexora.test', 'password' => 'Password123!'],
+                ['role' => 'Editor', 'email' => 'editor@nexora.test', 'password' => 'Password123!'],
+                ['role' => 'Manager', 'email' => 'manager@nexora.test', 'password' => 'Password123!'],
+            ] : [],
             'branding' => function () {
                 try {
                     $settings = \App\Models\WebsiteSetting::allKeyed();
