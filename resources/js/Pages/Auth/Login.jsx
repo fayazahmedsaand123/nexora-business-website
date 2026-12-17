@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
-import { ArrowRight, CheckCircle2, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, Eye, EyeOff, KeyRound, Lock, Mail, ShieldCheck } from 'lucide-react';
 import ThemeToggle from '../../Components/ThemeToggle';
 
 const highlights = [
@@ -10,6 +11,7 @@ const highlights = [
 
 export default function Login() {
     const { flash, demoAccounts = [] } = usePage().props;
+    const [showPassword, setShowPassword] = useState(false);
     const { data, setData, post, processing, errors, reset } = useForm({
         email: '',
         password: '',
@@ -127,14 +129,23 @@ export default function Login() {
                                     />
                                     <input
                                         id="password"
-                                        type="password"
+                                        type={showPassword ? 'text' : 'password'}
                                         autoComplete="current-password"
                                         value={data.password}
                                         onChange={(e) => setData('password', e.target.value)}
-                                        className="w-full rounded-xl border border-line bg-surface py-3 pl-11 pr-4 text-sm text-content outline-none transition focus:border-primary"
+                                        className="w-full rounded-xl border border-line bg-surface py-3 pl-11 pr-12 text-sm text-content outline-none transition focus:border-primary"
                                         placeholder="••••••••"
                                         required
                                     />
+                                    <button
+                                        type="button"
+                                        onClick={() => setShowPassword((v) => !v)}
+                                        className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-muted transition hover:text-primary"
+                                        aria-label={showPassword ? 'Hide password' : 'Show password'}
+                                        title={showPassword ? 'Hide password' : 'Show password'}
+                                    >
+                                        {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                                    </button>
                                 </div>
                                 {errors.password && (
                                     <p className="mt-1.5 text-sm text-red-600 dark:text-red-400">
